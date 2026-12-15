@@ -1,0 +1,27 @@
+HTML
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="card-title h4 mb-3">Tabella Città</h2>
+
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Città</th>
+            <th>Regione</th>
+            <th class="text-end">Abitanti</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of citta; track item.nome) {
+            <tr>
+              <td>{{ item.nome }}</td>
+              <td>{{ item.regione }}</td>
+              <td class="text-end">{{ item.abitanti | number:'1.0-0':'it' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
