@@ -1,3 +1,4 @@
+from datetime import datetime
 from pathlib import Path
 import pandas as pd
 from flask import Flask, jsonify
@@ -21,6 +22,11 @@ def profilo():
 @app.get("/api/saluto/<nome>")
 def saluto(nome):
     return jsonify({"messaggio": f"Ciao, {nome}!"})
+
+
+@app.get("/api/ora")
+def ora():
+    return jsonify({"ora": datetime.now().isoformat(timespec="seconds")})
 
 
 @app.get("/api/dati")

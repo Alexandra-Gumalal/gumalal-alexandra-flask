@@ -25,4 +25,8 @@ export class ProfiloService {
       `${this.apiUrl}/saluto/${encodeURIComponent(nome)}`
     );
   }
+
+  getOra(): Observable<{ ora: string }> {
+    return this.http.get<{ ora: string }>(`${this.apiUrl}/ora`);
+  }
 }

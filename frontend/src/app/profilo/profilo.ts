@@ -13,6 +13,7 @@ export class Profilo {
   readonly profilo = signal<ProfiloUtente | null>(null);
   readonly errore = signal<string | null>(null);
   readonly saluto = signal('');
+  readonly ora = signal('');
 
   constructor() {
     this.carica();
@@ -36,6 +37,14 @@ export class Profilo {
     this.errore.set(null);
     this.profiloService.getSaluto(nome.trim()).subscribe({
       next: (risposta) => this.saluto.set(risposta.messaggio),
+      error: (err) => this.errore.set('Il server non risponde: ' + err.message),
+    });
+  }
+
+  chiediOra(): void {
+    this.errore.set(null);
+    this.profiloService.getOra().subscribe({
+      next: (risposta) => this.ora.set(risposta.ora),
       error: (err) => this.errore.set('Il server non risponde: ' + err.message),
     });
   }
