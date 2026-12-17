@@ -3,28 +3,26 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
-export interface Profilo {
+export interface ProfiloUtente {
   nome: string;
   ruolo: string;
   linguaggi: string[];
-}
-
-export interface SalutoResponse {
-  messaggio: string;
 }
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProfiloService {
-  private http = inject(HttpClient);
-  private baseUrl = environment.apiUrl;
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = environment.apiUrl;
 
-  getProfilo(): Observable<Profilo> {
-    return this.http.get<Profilo>(`${this.baseUrl}/profilo`);
+  getProfilo(): Observable<ProfiloUtente> {
+    return this.http.get<ProfiloUtente>(`${this.apiUrl}/profilo`);
   }
 
-  getSaluto(nome: string): Observable<SalutoResponse> {
-    return this.http.get<SalutoResponse>(`${this.baseUrl}/saluto/${encodeURIComponent(nome)}`);
+  getSaluto(nome: string): Observable<{ messaggio: string }> {
+    return this.http.get<{ messaggio: string }>(
+      `${this.apiUrl}/saluto/${encodeURIComponent(nome)}`
+    );
   }
 }

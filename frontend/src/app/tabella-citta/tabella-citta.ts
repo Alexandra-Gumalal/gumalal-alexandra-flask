@@ -1,23 +1,33 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-
-interface Citta {
-  nome: string;
-  regione: string;
-  abitanti: number;
-}
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { DatiService, Citta } from '../services/dati-service';
 
 @Component({
   selector: 'app-tabella-citta',
-  imports: [CommonModule],
+  imports: [FormsModule],
   templateUrl: './tabella-citta.html',
   styleUrl: './tabella-citta.css',
 })
-export class TabellaCittaComponent {
-  citta: Citta[] = [
-    { nome: 'Milano', regione: 'Lombardia', abitanti: 1354000 },
-    { nome: 'Roma', regione: 'Lazio', abitanti: 2748000 },
-    { nome: 'Torino', regione: 'Piemonte', abitanti: 841000 },
-    { nome: 'Napoli', regione: 'Campania', abitanti: 913000 },
-  ];
+export class TabellaCitta {
+  private readonly datiService = inject(DatiService);
+
+  readonly citta = signal<Citta[]>([]);
+  readonly errore = signal<string | null>(null);
+  readonly filtro = signal('');
+
+  readonly cittaFiltrate = computed(() => {
+    const testo = this.filtro().trim().toLowerCase();
+    return this.citta().filter(
+      (c) =>
+        c.citta.toLowerCase().includes(testo) ||
+        c.regione.toLowerCase().includes(testo)
+    );
+  });
+
+  constructor() {
+    this.datiService.getCitta().subscribe({
+      next: (dati) => this.citta.set(dati),
+      error: (err) => this.errore.set('Errore nel caricamento: ' + err.message),
+    });
+  }
 }

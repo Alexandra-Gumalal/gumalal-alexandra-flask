@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
-import { ProfiloComponent } from './profilo/profilo';
-import { TabellaCittaComponent } from './tabella-citta/tabella-citta';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [ProfiloComponent, TabellaCittaComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

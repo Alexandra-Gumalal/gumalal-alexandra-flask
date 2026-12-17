@@ -1,47 +1,42 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Profilo, ProfiloService } from '../services/profilo-service';
+import { Component, inject, signal } from '@angular/core';
+import { ProfiloService, ProfiloUtente } from '../services/profilo-service';
 
 @Component({
   selector: 'app-profilo',
-  imports: [CommonModule, FormsModule],
+  imports: [],
   templateUrl: './profilo.html',
   styleUrl: './profilo.css',
 })
-export class ProfiloComponent implements OnInit {
-  private profiloService = inject(ProfiloService);
+export class Profilo {
+  private readonly profiloService = inject(ProfiloService);
 
-  profilo?: Profilo;
-  nomeInput = 'Luca';
-  messaggioSaluto = '';
-  errore = '';
+  readonly profilo = signal<ProfiloUtente | null>(null);
+  readonly errore = signal<string | null>(null);
+  readonly saluto = signal('');
 
-  ngOnInit(): void {
+  constructor() {
+    this.carica();
+  }
+
+  carica(): void {
+    this.errore.set(null);
     this.profiloService.getProfilo().subscribe({
-      next: (data) => {
-        this.profilo = data;
+      next: (dati) => {
+        console.log('Ricevuto dal server:', dati);
+        this.profilo.set(dati);
       },
-      error: () => {
-        this.errore = 'Impossibile caricare il profilo dal backend Flask.';
-      },
+      error: (err) => this.errore.set('Il server non risponde: ' + err.message),
     });
   }
 
-  inviaSaluto(): void {
-    const nomePulito = this.nomeInput.trim();
-    if (!nomePulito) {
+  saluta(nome: string): void {
+    if (nome.trim() === '') {
       return;
     }
-
-    this.errore = '';
-    this.profiloService.getSaluto(nomePulito).subscribe({
-      next: (res) => {
-        this.messaggioSaluto = res.messaggio;
-      },
-      error: () => {
-        this.errore = 'Impossibile ottenere il saluto dal backend.';
-      },
+    this.errore.set(null);
+    this.profiloService.getSaluto(nome.trim()).subscribe({
+      next: (risposta) => this.saluto.set(risposta.messaggio),
+      error: (err) => this.errore.set('Il server non risponde: ' + err.message),
     });
   }
 }

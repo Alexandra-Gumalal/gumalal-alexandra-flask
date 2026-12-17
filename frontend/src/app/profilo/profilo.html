@@ -1,44 +1,32 @@
-<div class="card mb-4 shadow-sm">
-  <div class="card-body">
-    <h2 class="card-title h4 mb-3">Profilo</h2>
+<h1 class="mb-3">Profilo</h1>
 
-    @if (errore) {
-      <div class="alert alert-danger" role="alert">{{ errore }}</div>
-    }
+@if (errore(); as msg) {
+  <div class="alert alert-danger">{{ msg }}</div>
+}
 
-    @if (profilo; as p) {
-      <p class="mb-1"><strong>Nome:</strong> {{ p.nome }}</p>
-      <p class="mb-2"><strong>Ruolo:</strong> {{ p.ruolo }}</p>
-      <div class="mb-3">
-        <strong>Linguaggi:</strong>
-        @for (lang of p.linguaggi; track lang) {
-          <span class="badge text-bg-primary me-1">{{ lang }}</span>
+@if (profilo(); as p) {
+  <div class="card mb-3">
+    <div class="card-body">
+      <h2 class="card-title h4">{{ p.nome }}</h2>
+      <p class="card-text">{{ p.ruolo }}</p>
+      <ul class="mb-0">
+        @for (l of p.linguaggi; track l) {
+          <li>{{ l }}</li>
         }
-      </div>
-    } @else if (!errore) {
-      <p class="text-muted">Caricamento profilo...</p>
-    }
-
-    <hr>
-
-    <label for="nomeSaluto" class="form-label fw-semibold">Prova saluto</label>
-    <div class="input-group">
-      <input
-        id="nomeSaluto"
-        type="text"
-        class="form-control"
-        [(ngModel)]="nomeInput"
-        placeholder="Inserisci un nome"
-      />
-      <button type="button" class="btn btn-primary" (click)="inviaSaluto()">
-        Saluta
-      </button>
+      </ul>
     </div>
-
-    @if (messaggioSaluto) {
-      <div class="alert alert-success mt-3 mb-0" role="alert">
-        {{ messaggioSaluto }}
-      </div>
-    }
   </div>
+} @else {
+  <p class="text-body-secondary">In attesa dei dati dal server...</p>
+}
+
+<button class="btn btn-outline-primary mb-4" (click)="carica()">Ricarica</button>
+
+<div class="input-group mb-3">
+  <input class="form-control" #nome placeholder="Il tuo nome">
+  <button class="btn btn-primary" (click)="saluta(nome.value)">Saluta</button>
 </div>
+
+@if (saluto()) {
+  <p class="fs-5">{{ saluto() }}</p>
+}
